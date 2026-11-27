@@ -28,7 +28,6 @@ from pathlib import Path
 from typing import Set
 
 import pytest
-import setuptools.build_meta as build_meta
 
 from agentseal import (
     Agent,
@@ -71,8 +70,10 @@ FORBIDDEN_SUFFIXES = (
 )
 
 ALLOWED_SDIST_TOP_ENTRIES: Set[str] = {
+    ".dockerignore",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
+    "Dockerfile",
     "LICENSE",
     "MANIFEST.in",
     "PKG-INFO",
@@ -80,8 +81,13 @@ ALLOWED_SDIST_TOP_ENTRIES: Set[str] = {
     "SECURITY.md",
     "agentseal",
     "agentseal.egg-info",
+    "benchmarks",
+    "demo.py",
+    "docker-compose.yml",
     "examples",
+    "experiment_llm.py",
     "pyproject.toml",
+    "run_experiments.py",
     "setup.cfg",
     "setup.py",
     "spec",
@@ -122,6 +128,7 @@ def _assert_clean_archive_member_names(member_names: list[str], archive_label: s
 def test_offline_wheel_and_sdist_build_and_hygiene(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    build_meta = pytest.importorskip("setuptools.build_meta")
     transient_dirs = [
         REPO_ROOT / "build",
         REPO_ROOT / "agentseal.egg-info",

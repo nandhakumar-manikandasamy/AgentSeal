@@ -53,6 +53,8 @@ else:
             "dev": [
                 "pytest>=7.4.0",
                 "numpy>=1.24.0",
+                "setuptools>=68.0.0",
+                "wheel>=0.40.0",
             ],
         },
         entry_points={
