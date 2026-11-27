@@ -1,0 +1,40 @@
+# Secrets and Environment Variables (NEVER COMMIT)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Local Drafts and Generated Paper Artifacts
+*.docx
+*.pdf
+implementation_plan.md
+research_roadmap.md
+journal_proposal.md
+generate_paper.py
+
+# Python Packaging, Cache, and Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Testing, Type-Checking, and Linting Caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local Transparency Log Databases (Runtime Artifacts)
+*.vaa_log.jsonl
+*.sqlite3

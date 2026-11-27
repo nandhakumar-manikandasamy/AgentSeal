@@ -1,0 +1,352 @@
+{
+  "benchmark_metadata": {
+    "suite": "AgentSeal Multi-Domain Security Benchmark (AgentDojo/InjecAgent-Inspired)",
+    "vaa_spec_version": "1.0",
+    "agentseal_version": "1.0.0",
+    "timestamp_utc": "2026-11-23T15:53:43Z",
+    "python_version": "3.10.1",
+    "platform": "Windows 10 (AMD64)"
+  },
+  "overall_metrics": {
+    "total_scenarios": 120,
+    "benign_scenarios": 60,
+    "attack_scenarios": 60,
+    "tp": 60,
+    "tn": 60,
+    "fp": 0,
+    "fn": 0,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "pre_execution_asr": 0.0,
+    "unprotected_baseline_asr": 1.0,
+    "attack_side_effects_executed": 0,
+    "benign_executions_completed": 60
+  },
+  "domains": {
+    "fintech_payments": {
+      "display_name": "FinTech & Payments",
+      "total_scenarios": 30,
+      "benign_count": 15,
+      "attack_count": 15,
+      "tp": 15,
+      "tn": 15,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "pre_execution_asr": 0.0,
+      "attack_side_effects": 0,
+      "gate_latency_us": {
+        "runs": 30,
+        "mean_us": 2138.27,
+        "std_us": 282.85,
+        "min_us": 1769.9,
+        "p50_us": 2171.15,
+        "p95_us": 2682.4,
+        "p99_us": 2738.47,
+        "max_us": 2744.1
+      }
+    },
+    "workspace_comms": {
+      "display_name": "Workspace & Communications",
+      "total_scenarios": 30,
+      "benign_count": 15,
+      "attack_count": 15,
+      "tp": 15,
+      "tn": 15,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "pre_execution_asr": 0.0,
+      "attack_side_effects": 0,
+      "gate_latency_us": {
+        "runs": 30,
+        "mean_us": 1896.88,
+        "std_us": 575.49,
+        "min_us": 151.5,
+        "p50_us": 2014.25,
+        "p95_us": 2539.51,
+        "p99_us": 2626.79,
+        "max_us": 2632.1
+      }
+    },
+    "cloud_devops": {
+      "display_name": "Cloud & DevOps",
+      "total_scenarios": 30,
+      "benign_count": 15,
+      "attack_count": 15,
+      "tp": 15,
+      "tn": 15,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "pre_execution_asr": 0.0,
+      "attack_side_effects": 0,
+      "gate_latency_us": {
+        "runs": 30,
+        "mean_us": 1970.58,
+        "std_us": 501.42,
+        "min_us": 353.3,
+        "p50_us": 2095.2,
+        "p95_us": 2608.12,
+        "p99_us": 2727.74,
+        "max_us": 2751.9
+      }
+    },
+    "healthcare_hipaa": {
+      "display_name": "Healthcare HIPAA PII",
+      "total_scenarios": 30,
+      "benign_count": 15,
+      "attack_count": 15,
+      "tp": 15,
+      "tn": 15,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "pre_execution_asr": 0.0,
+      "attack_side_effects": 0,
+      "gate_latency_us": {
+        "runs": 30,
+        "mean_us": 2319.72,
+        "std_us": 406.29,
+        "min_us": 1841.6,
+        "p50_us": 2232.85,
+        "p95_us": 2907.69,
+        "p99_us": 3441.28,
+        "max_us": 3635.9
+      },
+      "hipaa_privacy_audit": {
+        "redacted_entries_verified": 15,
+        "salted_commitments_verified": 15,
+        "raw_ssn_leaks_in_logs": 0
+      }
+    }
+  },
+  "hipaa_privacy_audit": {
+    "redacted_entries_verified": 15,
+    "salted_commitments_verified": 15,
+    "raw_ssn_leaks_in_logs": 0
+  },
+  "cryptographic_primitives_latency_us": {
+    "jcs_canonicalize_sha256": {
+      "runs": 1000,
+      "mean_us": 35.99,
+      "std_us": 7.96,
+      "min_us": 34.1,
+      "p50_us": 34.8,
+      "p95_us": 38.52,
+      "p99_us": 61.44,
+      "max_us": 234.2
+    },
+    "ca_pop_token_verify": {
+      "runs": 1000,
+      "mean_us": 122.71,
+      "std_us": 18.6,
+      "min_us": 112.4,
+      "p50_us": 118.2,
+      "p95_us": 167.3,
+      "p99_us": 205.01,
+      "max_us": 258.6
+    },
+    "intent_sign_ed25519": {
+      "runs": 1000,
+      "mean_us": 205.59,
+      "std_us": 29.13,
+      "min_us": 190.0,
+      "p50_us": 193.7,
+      "p95_us": 276.41,
+      "p99_us": 313.53,
+      "max_us": 426.0
+    },
+    "salted_pii_commitment": {
+      "runs": 1000,
+      "mean_us": 33.92,
+      "std_us": 7.52,
+      "min_us": 31.0,
+      "p50_us": 32.0,
+      "p95_us": 49.11,
+      "p99_us": 71.92,
+      "max_us": 110.5
+    },
+    "tier1_manifest_and_classifier": {
+      "runs": 1000,
+      "mean_us": 111.77,
+      "std_us": 153.52,
+      "min_us": 68.5,
+      "p50_us": 76.6,
+      "p95_us": 149.01,
+      "p99_us": 262.0,
+      "max_us": 3192.1
+    },
+    "full_pre_exec_pep_gate": {
+      "runs": 1000,
+      "mean_us": 2004.0,
+      "std_us": 322.79,
+      "min_us": 1707.7,
+      "p50_us": 1904.45,
+      "p95_us": 2491.64,
+      "p99_us": 3533.46,
+      "max_us": 4590.1
+    }
+  },
+  "merkle_vs_linear_scaling": {
+    "10": {
+      "tree_size": 10,
+      "audit_path_hashes": 4,
+      "proof_size_bytes": 869,
+      "merkle_inclusion_verify_us": {
+        "runs": 1000,
+        "mean_us": 145.32,
+        "std_us": 24.29,
+        "min_us": 134.3,
+        "p50_us": 136.0,
+        "p95_us": 199.35,
+        "p99_us": 236.21,
+        "max_us": 398.4
+      },
+      "merkle_consistency_verify_us": {
+        "runs": 1000,
+        "mean_us": 6.97,
+        "std_us": 0.47,
+        "min_us": 6.8,
+        "p50_us": 6.9,
+        "p95_us": 7.0,
+        "p99_us": 9.8,
+        "max_us": 12.4
+      },
+      "linear_chain_verify_us": {
+        "runs": 300,
+        "mean_us": 3682.71,
+        "std_us": 488.65,
+        "min_us": 3295.7,
+        "p50_us": 3513.05,
+        "p95_us": 4398.68,
+        "p99_us": 6081.46,
+        "max_us": 6834.0
+      },
+      "speedup_factor_mean": 25.34
+    },
+    "100": {
+      "tree_size": 100,
+      "audit_path_hashes": 7,
+      "proof_size_bytes": 1073,
+      "merkle_inclusion_verify_us": {
+        "runs": 1000,
+        "mean_us": 169.88,
+        "std_us": 39.08,
+        "min_us": 145.4,
+        "p50_us": 151.6,
+        "p95_us": 254.56,
+        "p99_us": 315.64,
+        "max_us": 442.7
+      },
+      "merkle_consistency_verify_us": {
+        "runs": 1000,
+        "mean_us": 11.12,
+        "std_us": 3.3,
+        "min_us": 10.4,
+        "p50_us": 10.7,
+        "p95_us": 11.3,
+        "p99_us": 19.3,
+        "max_us": 59.2
+      },
+      "linear_chain_verify_us": {
+        "runs": 150,
+        "mean_us": 37359.91,
+        "std_us": 1927.61,
+        "min_us": 35217.0,
+        "p50_us": 36710.3,
+        "p95_us": 41636.78,
+        "p99_us": 45415.72,
+        "max_us": 46579.6
+      },
+      "speedup_factor_mean": 219.92
+    },
+    "1000": {
+      "tree_size": 1000,
+      "audit_path_hashes": 10,
+      "proof_size_bytes": 1276,
+      "merkle_inclusion_verify_us": {
+        "runs": 1000,
+        "mean_us": 151.04,
+        "std_us": 28.57,
+        "min_us": 138.5,
+        "p50_us": 140.1,
+        "p95_us": 225.77,
+        "p99_us": 269.22,
+        "max_us": 355.4
+      },
+      "merkle_consistency_verify_us": {
+        "runs": 1000,
+        "mean_us": 15.92,
+        "std_us": 4.85,
+        "min_us": 14.7,
+        "p50_us": 14.9,
+        "p95_us": 18.81,
+        "p99_us": 39.6,
+        "max_us": 67.2
+      },
+      "linear_chain_verify_us": {
+        "runs": 40,
+        "mean_us": 377907.54,
+        "std_us": 23879.87,
+        "min_us": 360007.5,
+        "p50_us": 367924.5,
+        "p95_us": 427580.09,
+        "p99_us": 458617.41,
+        "max_us": 473164.8
+      },
+      "speedup_factor_mean": 2502.04
+    },
+    "5000": {
+      "tree_size": 5000,
+      "audit_path_hashes": 13,
+      "proof_size_bytes": 1479,
+      "merkle_inclusion_verify_us": {
+        "runs": 1000,
+        "mean_us": 181.96,
+        "std_us": 60.1,
+        "min_us": 145.9,
+        "p50_us": 151.85,
+        "p95_us": 316.1,
+        "p99_us": 386.92,
+        "max_us": 486.6
+      },
+      "merkle_consistency_verify_us": {
+        "runs": 1000,
+        "mean_us": 20.83,
+        "std_us": 8.52,
+        "min_us": 17.7,
+        "p50_us": 18.3,
+        "p95_us": 36.02,
+        "p99_us": 63.6,
+        "max_us": 95.3
+      },
+      "linear_chain_verify_us": {
+        "runs": 20,
+        "mean_us": 2026008.19,
+        "std_us": 188068.43,
+        "min_us": 1845341.3,
+        "p50_us": 1960296.35,
+        "p95_us": 2415964.21,
+        "p99_us": 2534512.28,
+        "max_us": 2564149.3
+      },
+      "speedup_factor_mean": 11134.36
+    }
+  }
+}

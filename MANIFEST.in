@@ -1,0 +1,13 @@
+include LICENSE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md pyproject.toml setup.py MANIFEST.in
+graft agentseal
+graft spec
+graft examples
+graft tests
+prune .git
+prune .github
+prune .pytest_cache
+prune .mypy_cache
+prune .ruff_cache
+prune build
+prune dist
+global-exclude __pycache__ *.py[cod] *$py.class .env .env.* *.pem *.key *.p12 *.docx *.pdf *.vaa_log.jsonl *.sqlite3

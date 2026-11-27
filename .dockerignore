@@ -1,0 +1,40 @@
+# Version control & CI metadata
+.git
+.github
+
+# Secrets, environment files, and cryptographic keys
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Local manuscripts, planning docs, and paper generators
+*.docx
+*.pdf
+implementation_plan.md
+research_roadmap.md
+journal_proposal.md
+generate_paper.py
+
+# Python bytecode, caches, and build artifacts
+__pycache__
+**/__pycache__
+*.py[cod]
+**/*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+dist
+build
+*.egg-info
+
+# Virtual environments
+.venv
+venv
+
+# Runtime transparency logs and local databases
+*.vaa_log.jsonl
+*.sqlite3
