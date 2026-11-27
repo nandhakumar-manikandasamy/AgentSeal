@@ -5,6 +5,7 @@
 [![IETF Draft: WIMSE/RATS/SCITT](https://img.shields.io/badge/IETF_Draft-draft--nandhakumar--wimse--vaa--00-indigo.svg)](spec/draft-nandhakumar-wimse-vaa-00.md)
 [![MCP SEP](https://img.shields.io/badge/MCP_SEP-urn%3Aietf%3Aparams%3Avaa%3Amcp--attestation%3A1.0-orange.svg)](spec/MCP-SEP-vaa-attestation.md)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
+[![CI](https://github.com/Nandhakumarm12/AgentSeal/actions/workflows/ci.yml/badge.svg)](https://github.com/Nandhakumarm12/AgentSeal/actions/workflows/ci.yml)
 
 **AgentSeal** is an open-source cryptographic Non-Human Identity (NHI), pre-execution behavioral attestation, multi-agent delegation, and tamper-evident Merkle transparency framework for autonomous AI workloads, implementing the **[Verifiable Agent Attestation (VAA v1.0) Standard](spec/VAA-SPEC-v1.0.md)**.
 
