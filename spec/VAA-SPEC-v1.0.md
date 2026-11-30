@@ -121,22 +121,29 @@ Upon receiving `(token, intent)`, a compliant Verifier **MUST** perform all of t
 3. **Proof-of-Possession Signature:** Extract `cnf.jwk` from the verified `vaa+jwt` and verify the Ed25519 signature over `JCS(intent_without_envelope)` (`vaa-intent+jws`). An unsigned or improperly signed intent **MUST** be rejected immediately.
 4. **Freshness & Anti-Replay:** Reject intents where `|now - intent.timestamp| > max_action_age_seconds`, `action_id` has been previously observed, or `sequence_number <= last_sequence_number` for `(agent_id, session_id)`.
 5. **Runtime Configuration Pinning:** If the manifest pins `expected_system_prompt_hash` or `expected_tool_registry_hash`, any mismatch **MUST** abort execution (`TOOL_RUG_PULL` / `PROMPT_TAMPER`).
-6. **Behavioral & Tiered Semantic Policy:** Evaluate deterministic `BehavioralManifest` constraints (Tier-1 synchronous fast path) and, when configured for the tool's `RiskTier` or triggered by elevated Tier-1 suspicion, invoke the Tier-2 Semantic Judge.
+6. **Local Policy Appraisal (Implementation-Defined):** Evaluate operator-configured authorization policy (e.g., deterministic `BehavioralManifest` rules, OPA/Cedar policies, or optional semantic risk classifiers) to produce a standardized wire decision (`"ALLOW"`, `"CHALLENGE_RECOVERED"`, or `"DENY_AND_REVOKE"`). Specific risk-scoring algorithms and numeric thresholds are local Verifier policy and **NOT** wire-protocol mandates.
 
 ---
 
-## 5. Continuous Trust State Machine & Revocation
+## 5. Pre-Execution Decision Semantics, Step-Up Wire Format & Non-Normative Trust Policy
 
-Each `agent_id` **MUST** maintain an isolated trust score $T_k \in [0, 1]$ initialized at $1.0$:
+### 5.1 Normative Wire & Isolation Invariants
+
+1. **Per-Agent State Isolation:** Stateful Verifiers **MUST** isolate replay counters (`sequence_number`, `seen_action_ids`) and any behavioral state per `agent_id` so one workload's activity cannot affect another's authorization state.
+2. **Cryptographic Step-Up Challenge (`vaa-challenge+jws`):** When Verifier policy requires step-up verification before revoking a credential, the Verifier **MAY** issue a fresh 256-bit random hex `nonce` (`vaa-challenge+jws`) or invoke a Human-in-the-Loop approver. Failure **MUST** revoke the agent at the CA.
+3. **Strict Pre-Execution Non-Bypass Invariant:** Relying Parties **MUST** execute the target tool **if and only if** the Verifier receipt carries `"decision": "ALLOW"`. Even if a step-up challenge preserves the agent's long-lived identity (`"decision": "CHALLENGE_RECOVERED"`), the offending tool call **MUST NOT** execute.
+
+### 5.2 Informative Example: Reference Trust-Decay Heuristic (Non-Normative)
+
+*This subsection is non-normative.* Operators MAY implement any deterministic or ML-backed scoring function. As one reference heuristic implemented in `agentseal`, each `agent_id` tracks $T_k \in [0, 1]$ ($T_0 = 1.0$) from manifest compliance $C_k \in \{0, 1\}$ and classifier risk $R_k \in [0, 1]$:
 
 $$T_k = \begin{cases}
-\min(1.0,\ T_{k-1} + \delta_{\text{recover}}) & \text{if } C_k = 1 \land R_k < 0.40 \\
-\max(0.0,\ T_{k-1} - \delta_{\text{suspicious}}) & \text{if } C_k = 1 \land 0.40 \le R_k < 0.80 \\
-\max(0.0,\ T_{k-1} - \max(\delta_{\text{critical}}, R_k)) & \text{if } C_k = 0 \lor R_k \ge 0.80
+\min(1.0,\ T_{k-1} + 0.05) & \text{if } C_k = 1 \land R_k < 0.40 \\
+\max(0.0,\ T_{k-1} - 0.55) & \text{if } C_k = 1 \land 0.40 \le R_k < 0.80 \\
+\max(0.0,\ T_{k-1} - \max(0.60, R_k)) & \text{if } C_k = 0 \lor R_k \ge 0.80
 \end{cases}$$
 
-* If $0 < T_k < \tau$ ($\tau = 0.50$), the Verifier **MUST** issue a fresh 256-bit cryptographic challenge nonce (`vaa-challenge+jws`) or invoke a configured Human-in-the-Loop step-up approver. Failure **MUST** set $T_k = 0.0$ and revoke the agent at the CA.
-* Even when a challenge restores $T_k$ to probationary trust ($0.70$), any non-compliant ($C_k = 0$) or critical ($R_k \ge 0.80$) intent **MUST NOT** be executed by the Relying Party.
+When $0 < T_k < 0.50$, the reference engine triggers `vaa-challenge+jws` (restoring $T_k = 0.70$ on pass, or revoking on failure). Other implementations MAY substitute stateless allow/deny rules without affecting wire interoperability.
 
 ---
 

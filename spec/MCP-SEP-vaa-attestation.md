@@ -204,7 +204,7 @@ Before invoking the underlying tool handler, the Gateway MUST execute:
 2. **Envelope Presence Check:** Verify `params._meta.vaa` is an object containing non-empty string `token` and object `intent` (otherwise abort with `-32001` `VAA_ERR_UNAUTHENTICATED`).
 3. **Transit Parameter Binding:** Verify `intent.tool_name == params.name` and `intent.arguments == (params.arguments || {})`. Any discrepancy indicates parameter tampering in transit and MUST abort with `-32002` `VAA_ERR_SIGNATURE_INVALID`.
 4. **Cryptographic PoP & Anti-Replay Gate:** Verify `vaa+jwt` signature/expiry/revocation (`-32003` on CA failure), `intent.agent_id == jwt.sub`, Ed25519 signature over `JCS(strip_envelope(intent))` using `jwt.cnf.jwk`, timestamp freshness (`|now - timestamp| <= max_action_age_seconds`), `action_id` uniqueness, and monotonic `sequence_number` (`-32002` on signature/chain/replay failure).
-5. **Runtime Configuration & Behavioral Policy Gate:** Verify pinned `system_prompt_hash` and `tool_registry_hash`, evaluate deterministic `BehavioralManifest` rules (including Unicode `NFKC`, URL, and Base64 normalization), run Tier-1/Tier-2 risk classification, update per-agent trust $T_k$, and require `"decision": "ALLOW"` (otherwise abort with `-32003` `VAA_ERR_POLICY_DENIED`—ensuring **zero side effects** occur on denied calls).
+5. **Runtime Configuration & Local Policy Gate:** Verify pinned `system_prompt_hash` and `tool_registry_hash`, evaluate gateway-configured authorization policy (whether deterministic manifest bounds, OPA/Cedar rules, or optional semantic classifiers—policy scoring logic is implementation-defined and outside the wire spec), and require `"decision": "ALLOW"` (otherwise abort with `-32003` `VAA_ERR_POLICY_DENIED`—ensuring **zero side effects** occur on denied calls).
 
 ---
 
@@ -341,3 +341,9 @@ A complete, zero-framework-bloat Apache-2.0 reference implementation is availabl
 * **RFC 9162 Merkle Transparency Log:** `agentseal/transparency.py`
 * **Cross-Language Test Vectors:** `spec/test_vectors.json` (verifiable via `python -m agentseal verify-vectors`)
 * **Automated MCP Conformance & Adversarial Tests:** `tests/test_agentseal.py` and `tests/test_cli_and_conformance.py`
+
+---
+
+## 7. Acknowledgments
+
+Portions of the reference test suite and editorial formatting of this proposal were assisted by LLM-based developer tooling (Google Gemini) and verified against deterministic conformance vectors by the author.

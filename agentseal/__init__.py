@@ -17,6 +17,7 @@ from agentseal.attestation import (
     BehavioralManifest,
     GeminiRiskClassifier,
     HeuristicRiskClassifier,
+    OllamaRiskClassifier,
     RiskTier,
     StructuralRiskClassifier,
     ToolConstraint,
@@ -74,7 +75,7 @@ from agentseal.server import (
 )
 from agentseal.transparency import InclusionProof, MerkleTransparencyLog, TransparencyLogError
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "__version__",
@@ -107,6 +108,7 @@ __all__ = [
     "MCPAttestationGateway",
     "MCPSealedClient",
     "MerkleTransparencyLog",
+    "OllamaRiskClassifier",
     "RemoteAttestationClient",
     "RemoteAttestationViolationError",
     "RemoteCAError",

@@ -99,10 +99,10 @@ Table of Contents
      4.10. Countersigned Attestation Receipt ("vaa-receipt+jws")
      4.11. Model Context Protocol (MCP) Binding Overview
      4.12. Multi-Agent Scope-Attenuated Delegation Profile
-   5.  Continuous Trust and Step-Up State Machine
-     5.1.  Per-Agent Isolated Trust Recurrence
+   5.  Pre-Execution Decision Semantics and Step-Up Challenge Profile
+     5.1.  Normative State Isolation and Pre-Execution Non-Bypass Invariant
      5.2.  Cryptographic Proof-of-Freshness Challenge ("vaa-challenge+jws")
-     5.3.  Strict Pre-Execution Non-Bypass Invariant
+     5.3.  Informative Example: Linear-Threshold Trust Recurrence (Non-Normative)
    6.  RFC 9162 Transparency Log Profile
      6.1.  Domain-Separated Binary Merkle Tree Hashing
      6.2.  Signed Tree Head ("vaa-sth+jws")
@@ -128,6 +128,7 @@ Table of Contents
      A.2.  Sample Pre-Execution ActionIntent and RFC 8785 JCS Output
      A.3.  Deterministic Ed25519 Signature and Compact JWS
      A.4.  RFC 9162 Three-Leaf Merkle Tree and Inclusion Proof
+   Acknowledgments
    Author's Address
 
 ---
@@ -611,12 +612,13 @@ following checks *before* returning an execution decision:
    POSIX-normalized `allowed_path_prefixes` (rejecting `..` segments),
    `read_only_sql` DDL/DML guards, and sliding-window
    `max_calls_per_minute`.
-7. **Tiered Risk Appraisal:** Execute synchronous Tier-1 structural
-   injection classification (`StructuralRiskClassifier`).  When a Tier-2
-   semantic judge (`semantic_judge`) is configured AND (`risk_tier` is
-   `HIGH`/`CRITICAL`, `require_semantic_judge` is `true`, or Tier-1
-   `0.25 <= risk_score < 0.85`), invoke the Tier-2 judge and take the
-   maximum risk score.
+7. **Local Policy & Risk Appraisal (Implementation-Defined):** Evaluate
+   operator-configured authorization policy—such as a `BehavioralManifest`,
+   external policy engine (e.g., OPA/Cedar), lexical analyzer, or
+   optional Tier-2 semantic classifier—and emit one of three standardized
+   wire decisions (`"ALLOW"`, `"CHALLENGE_RECOVERED"`, or
+   `"DENY_AND_REVOKE"`).  Specific risk-scoring models and numeric
+   thresholds are local Verifier policy rather than wire-level mandates.
 
 ### 4.10. Countersigned Attestation Receipt (`vaa-receipt+jws`)
 
@@ -682,15 +684,65 @@ In multi-agent workflows (`vaa-agent-card+jws` capability discovery and
 
 ---
 
-## 5. Continuous Trust and Step-Up State Machine
+## 5. Pre-Execution Decision Semantics and Step-Up Challenge Profile
 
-### 5.1. Per-Agent Isolated Trust Recurrence
+To maintain clean separation between interoperable wire semantics and
+operator-specific risk heuristics, VAA standardizes **only** the
+per-agent isolation rules, the `vaa-challenge+jws` step-up wire token,
+and the `ALLOW` / `CHALLENGE_RECOVERED` / `DENY_AND_REVOKE` enforcement
+contract.  How a Verifier computes risk scores or updates internal trust
+state is a local policy choice.
 
-A Verifier MUST maintain an isolated `AgentTrustState` per `agent_id`
-initialized at $T_0 = 1.0$ (preventing cross-agent trust pollution).
-Let $C_k \in \{0, 1\}$ denote deterministic `BehavioralManifest`
-compliance for action $k$, and $R_k \in [0.0, 1.0]$ denote the evaluated
-risk score.  The post-appraisal trust score $T_k$ is updated as:
+### 5.1. Normative State Isolation and Pre-Execution Non-Bypass Invariant
+
+1. **Per-Agent State Isolation:** A stateful Verifier MUST isolate
+   replay tracking (`seen_action_ids`, `last_sequence_number`) and any
+   behavioral trust state per `agent_id` so one workload's actions
+   cannot influence another workload's authorization state.
+2. **Strict Pre-Execution Non-Bypass Invariant:** Relying Parties MUST
+   invoke the target tool **if and only if** the Verifier receipt carries
+   `"decision": "ALLOW"`.  Even when a step-up challenge preserves an
+   agent's SVID from permanent revocation (`"decision":
+   "CHALLENGE_RECOVERED"`), the offending tool call MUST NOT be executed.
+
+### 5.2. Cryptographic Proof-of-Freshness Challenge (`vaa-challenge+jws`)
+
+When local Verifier policy places an agent into step-up verification
+rather than immediate revocation, the Verifier MAY invoke either an
+out-of-band Human-in-the-Loop approver or an interactive cryptographic
+challenge over a fresh 256-bit random `nonce` (`64` hex characters).  The
+Agent signs a `vaa-challenge+jws` payload:
+
+```json
+{
+  "vaa_challenge_response": "1.0",
+  "agent_id": "support-agent-01",
+  "session_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+  "sequence_number": 1,
+  "nonce": "<64-hex-random-256-bit-challenge>",
+  "system_prompt_hash": "<64-hex-sha256>",
+  "tool_registry_hash": "<64-hex-sha256-or-null>",
+  "last_entry_hash": "<64-hex-sha256>"
+}
+```
+
+An optional `"behavioral_answer"` string field MAY also be included when
+operator policy configures an application-layer invariant check.  The
+Verifier MUST validate the `EdDSA` signature against `bound_pubkey`,
+confirm exact `nonce` and `agent_id` equality, and re-verify pinned
+`system_prompt_hash` if configured.  Failure MUST revoke `agent_id` at
+the CA and append a `DENY_AND_REVOKE` receipt to the Transparency Log.
+
+### 5.3. Informative Example: Linear-Threshold Trust Recurrence (Non-Normative)
+
+*This subsection is non-normative and illustrates one sample policy
+engine implemented in the AgentSeal reference codebase; Verifiers MAY
+substitute stateless policy rules (e.g., Cedar/Rego) without affecting
+wire interoperability.*
+
+Let $T_k \in [0, 1]$ ($T_0 = 1.0$) denote an internal per-agent trust
+score, $C_k \in \{0, 1\}$ denote `BehavioralManifest` compliance, and
+$R_k \in [0.0, 1.0]$ denote an internal classifier risk score:
 
 $$T_k = \begin{cases}
 \min(1.0,\ T_{k-1} + \delta_{\text{recover}}) & \text{if } C_k = 1 \land R_k < 0.40 \\
@@ -698,13 +750,9 @@ $$T_k = \begin{cases}
 \max(0.0,\ T_{k-1} - \max(\delta_{\text{critical}}, R_k)) & \text{if } C_k = 0 \lor R_k \ge 0.80
 \end{cases}$$
 
-Recommended normative default parameters (matching the reference
-implementation):
-* $\delta_{\text{recover}} = 0.05$
-* $\delta_{\text{suspicious}} = 0.55$
-* $\delta_{\text{critical}} = 0.60$
-* Step-up challenge threshold $\tau = 0.50$
-* Probationary post-challenge trust $T_{\text{probation}} = 0.70$
+With sample parameters $\delta_{\text{recover}} = 0.05$,
+$\delta_{\text{suspicious}} = 0.55$, $\delta_{\text{critical}} = 0.60$,
+and step-up threshold $\tau = 0.50$:
 
 ```
                      C_k=1 & R_k < 0.40 (+0.05)
@@ -729,44 +777,6 @@ implementation):
   (Triggering C_k=0   |  (T = 0, CA CRL)   |
    still DENIED!)     +--------------------+
 ```
-
-### 5.2. Cryptographic Proof-of-Freshness Challenge (`vaa-challenge+jws`)
-
-Whenever $0.0 < T_k < \tau$, the Verifier MUST suspend automatic
-approval and invoke either an out-of-band Human-in-the-Loop
-`step_up_approver` or an interactive cryptographic challenge over a
-fresh 256-bit random `nonce` (`64` hex characters).  The Agent signs a
-`vaa-challenge+jws` payload:
-
-```json
-{
-  "vaa_challenge_response": "1.0",
-  "agent_id": "support-agent-01",
-  "session_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-  "sequence_number": 1,
-  "nonce": "<64-hex-random-256-bit-challenge>",
-  "system_prompt_hash": "<64-hex-sha256>",
-  "tool_registry_hash": "<64-hex-sha256-or-null>",
-  "last_entry_hash": "<64-hex-sha256>",
-  "behavioral_answer": "115"
-}
-```
-
-The Verifier MUST validate the `EdDSA` signature against `bound_pubkey`,
-confirm exact `nonce` and `agent_id` equality, re-verify pinned
-`system_prompt_hash`, and validate the step-up/invariant response using
-exact token matching (substring matching MUST NOT be used).  Failure MUST
-set $T_k = 0.0$, permanently revoke `agent_id` at the CA, and append a
-`DENY_AND_REVOKE` receipt to the Transparency Log.
-
-### 5.3. Strict Pre-Execution Non-Bypass Invariant
-
-Passing a step-up challenge restores the workload's identity survival
-state to $T_k = 0.70$ so transient false positives do not permanently
-brick benign workloads.  However, if the triggering intent itself was
-non-compliant ($C_k = 0$) or critical ($R_k \ge 0.80$), the Verifier MUST
-record `"decision": "CHALLENGE_RECOVERED"` and MUST NOT return `"ALLOW"`;
-the Relying Party MUST NOT execute the offending tool call.
 
 ---
 
@@ -1114,6 +1124,15 @@ Produces:
 * **Audit Path for `leaf_index = 1` (`leaf_1_audit_path_hex`):**
   * `[0]` (`MTH(D[0:1])`): `e367439d73af84e4b32ad5938903b3ba2d2595a51feafc54184dc7ffa324db8a`
   * `[1]` (`MTH(D[2:3])`): `eeda46d795a1c282bb6a097dde8ede0dcbeddaa6543f1693f31c44c283883ed5`
+
+---
+
+## Acknowledgments
+
+   Portions of the reference implementation test suite and editorial
+   formatting of this document were assisted by LLM-based developer
+   tooling (Google Gemini) and verified against deterministic conformance
+   vectors by the author.
 
 ---
 

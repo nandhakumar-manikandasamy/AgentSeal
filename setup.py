@@ -25,8 +25,8 @@ if _setuptools_major() >= 61:
 else:
     _ROOT = Path(__file__).resolve().parent
     setuptools.setup(
-        name="agentseal",
-        version="1.0.0",
+        name="agentseal-vaa",
+        version="1.1.0",
         description=(
             "Reference implementation of Verifiable Agent Attestation (VAA v1.0): "
             "cryptographic Non-Human Identity, pre-execution behavioral attestation, "

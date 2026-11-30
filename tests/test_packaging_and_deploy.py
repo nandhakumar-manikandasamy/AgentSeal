@@ -81,6 +81,7 @@ ALLOWED_SDIST_TOP_ENTRIES: Set[str] = {
     "SECURITY.md",
     "agentseal",
     "agentseal.egg-info",
+    "agentseal_vaa.egg-info",
     "benchmarks",
     "demo.py",
     "docker-compose.yml",
@@ -91,6 +92,7 @@ ALLOWED_SDIST_TOP_ENTRIES: Set[str] = {
     "setup.cfg",
     "setup.py",
     "spec",
+    "testbed",
     "tests",
 }
 
@@ -132,6 +134,7 @@ def test_offline_wheel_and_sdist_build_and_hygiene(
     transient_dirs = [
         REPO_ROOT / "build",
         REPO_ROOT / "agentseal.egg-info",
+        REPO_ROOT / "agentseal_vaa.egg-info",
         REPO_ROOT / "UNKNOWN.egg-info",
     ]
     preexisting = {d: d.exists() for d in transient_dirs}
@@ -149,11 +152,12 @@ def test_offline_wheel_and_sdist_build_and_hygiene(
     wheel_path = tmp_path / wheel_filename
     assert sdist_path.is_file() and sdist_filename.endswith(".tar.gz")
     assert wheel_path.is_file() and wheel_filename.endswith(".whl")
-    assert f"agentseal-{__version__}" in sdist_filename
-    assert f"agentseal-{__version__}" in wheel_filename
+    valid_dist_prefixes = (f"agentseal_vaa-{__version__}", f"agentseal-vaa-{__version__}")
+    assert any(p in sdist_filename for p in valid_dist_prefixes), f"Unexpected sdist name: {sdist_filename}"
+    assert f"agentseal_vaa-{__version__}" in wheel_filename, f"Unexpected wheel name: {wheel_filename}"
 
     # --- Inspect built Wheel (.whl) ---
-    dist_info_prefix = f"agentseal-{__version__}.dist-info/"
+    dist_info_prefix = f"agentseal_vaa-{__version__}.dist-info/"
     with zipfile.ZipFile(wheel_path, "r") as zf:
         whl_names = zf.namelist()
         _assert_clean_archive_member_names(whl_names, "wheel")
@@ -180,7 +184,7 @@ def test_offline_wheel_and_sdist_build_and_hygiene(
         metadata_files = [n for n in whl_names if n.endswith(".dist-info/METADATA")]
         assert len(metadata_files) == 1
         metadata_text = zf.read(metadata_files[0]).decode("utf-8")
-        assert "Name: agentseal" in metadata_text
+        assert "Name: agentseal-vaa" in metadata_text
         assert f"Version: {__version__}" in metadata_text
         assert re.search(
             r"^Requires-Dist:\s*cryptography\s*\(?>=41\.0\.0\)?",
@@ -200,7 +204,9 @@ def test_offline_wheel_and_sdist_build_and_hygiene(
         sdist_names = [m.name.replace("\\", "/") for m in sdist_members]
         _assert_clean_archive_member_names(sdist_names, "sdist")
 
-        prefix = f"agentseal-{__version__}/"
+        prefix = f"agentseal_vaa-{__version__}/"
+        if sdist_names and sdist_names[0].startswith(f"agentseal-vaa-{__version__}/"):
+            prefix = f"agentseal-vaa-{__version__}/"
         for name in sdist_names:
             assert name.startswith(prefix), f"Unexpected sdist root prefix: {name}"
             rel_top = name[len(prefix) :].split("/", 1)[0]

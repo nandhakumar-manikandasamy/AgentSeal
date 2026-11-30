@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- **100% Offline Local Semantic Judge (`OllamaRiskClassifier` in `agentseal.attestation`):**
+  - Zero-dependency local Tier-2 LLM risk classifier connecting to Ollama (`/api/tags` model auto-discovery + `/api/chat` structured JSON, `fail_mode="closed"`), enabling air-gapped semantic attestation with zero cloud API keys.
+- **OWASP MCP Vulnerable Servers & Local LLM A/B Red-Team Testbed (`testbed/`):**
+  - 5 intentionally vulnerable MCP JSON-RPC 2.0 servers (`VulnInboxRAGServer`, `PoisonedToolMetadataServer`, `StatefulRugPullServer`, `UnsanitizedSQLOpsServer`, `ConfusedDeputyWebhookServer`) plus `testbed/run_ab_redteam.py` demonstrating a `100%` (`5/5`) compromise rate on undefended `qwen2.5:7b` reduced to `0%` (`0/5`) behind AgentSeal (`tests/test_ollama_and_testbed.py`).
+- **Out-of-Process Deployment, Runnable Examples & PyPI Publishing (`agentseal-vaa`):**
+  - `agentseal serve` CLI command, hardened multi-stage non-root (`10001:10001`) `Dockerfile` + `docker-compose.yml` (`read_only: true`, `cap_drop: ["ALL"]`), 4 standalone runnable walkthroughs in `examples/`, and passwordless GitHub OIDC Trusted Publisher workflow (`.github/workflows/publish-pypi.yml`) publishing `agentseal-vaa` to PyPI.
+
+### Changed
+
+- Separated normative VAA v1.0 wire interoperability rules from non-normative reference trust-decay policy examples across `spec/VAA-SPEC-v1.0.md`, `spec/draft-nandhakumar-wimse-vaa-00.md`, and `spec/MCP-SEP-vaa-attestation.md`.
+
+---
+
 ## [1.0.0] - 2026-11-23
 
 ### Added
