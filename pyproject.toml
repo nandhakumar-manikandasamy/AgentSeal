@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentseal-vaa"
-version = "1.1.0"
-description = "Reference implementation of Verifiable Agent Attestation (VAA v1.0): cryptographic Non-Human Identity, pre-execution behavioral attestation, RFC 9162 Merkle transparency logs, and MCP security gateway for AI agents."
+version = "1.1.1"
+description = "Verifiable security for AI agents: cryptographic identity, pre-execution tool and MCP enforcement, secure multi-agent delegation, and tamper-evident Merkle audit trails."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
@@ -54,11 +54,11 @@ dev = [
 agentseal = "agentseal.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Nandhakumarm12/AgentSeal"
-Repository = "https://github.com/Nandhakumarm12/AgentSeal"
-Specification = "https://github.com/Nandhakumarm12/AgentSeal/blob/main/spec/VAA-SPEC-v1.0.md"
-IETF-Draft = "https://github.com/Nandhakumarm12/AgentSeal/blob/main/spec/draft-nandhakumar-wimse-vaa-00.md"
-MCP-SEP = "https://github.com/Nandhakumarm12/AgentSeal/blob/main/spec/MCP-SEP-vaa-attestation.md"
+Homepage = "https://github.com/nandhakumar-manikandasamy/AgentSeal"
+Repository = "https://github.com/nandhakumar-manikandasamy/AgentSeal"
+Specification = "https://github.com/nandhakumar-manikandasamy/AgentSeal/blob/main/spec/VAA-SPEC-v1.0.md"
+IETF-Draft = "https://github.com/nandhakumar-manikandasamy/AgentSeal/blob/main/spec/draft-nandhakumar-wimse-vaa-00.md"
+MCP-SEP = "https://github.com/nandhakumar-manikandasamy/AgentSeal/blob/main/spec/MCP-SEP-vaa-attestation.md"
 
 [tool.setuptools.packages.find]
 include = ["agentseal*"]

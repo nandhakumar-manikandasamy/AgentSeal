@@ -26,23 +26,22 @@ else:
     _ROOT = Path(__file__).resolve().parent
     setuptools.setup(
         name="agentseal-vaa",
-        version="1.1.0",
+        version="1.1.1",
         description=(
-            "Reference implementation of Verifiable Agent Attestation (VAA v1.0): "
-            "cryptographic Non-Human Identity, pre-execution behavioral attestation, "
-            "RFC 9162 Merkle transparency logs, and MCP security gateway for AI agents."
+            "Verifiable security for AI agents: cryptographic identity, pre-execution tool "
+            "and MCP enforcement, secure multi-agent delegation, and tamper-evident Merkle audit trails."
         ),
         long_description=(_ROOT / "README.md").read_text(encoding="utf-8"),
         long_description_content_type="text/markdown",
         license="Apache-2.0",
         author="Nandhakumar M",
-        url="https://github.com/Nandhakumarm12/AgentSeal",
+        url="https://github.com/nandhakumar-manikandasamy/AgentSeal",
         project_urls={
-            "Homepage": "https://github.com/Nandhakumarm12/AgentSeal",
-            "Repository": "https://github.com/Nandhakumarm12/AgentSeal",
-            "Specification": "https://github.com/Nandhakumarm12/AgentSeal/blob/main/spec/VAA-SPEC-v1.0.md",
-            "IETF-Draft": "https://github.com/Nandhakumarm12/AgentSeal/blob/main/spec/draft-nandhakumar-wimse-vaa-00.md",
-            "MCP-SEP": "https://github.com/Nandhakumarm12/AgentSeal/blob/main/spec/MCP-SEP-vaa-attestation.md",
+            "Homepage": "https://github.com/nandhakumar-manikandasamy/AgentSeal",
+            "Repository": "https://github.com/nandhakumar-manikandasamy/AgentSeal",
+            "Specification": "https://github.com/nandhakumar-manikandasamy/AgentSeal/blob/main/spec/VAA-SPEC-v1.0.md",
+            "IETF-Draft": "https://github.com/nandhakumar-manikandasamy/AgentSeal/blob/main/spec/draft-nandhakumar-wimse-vaa-00.md",
+            "MCP-SEP": "https://github.com/nandhakumar-manikandasamy/AgentSeal/blob/main/spec/MCP-SEP-vaa-attestation.md",
         },
         python_requires=">=3.10",
         packages=setuptools.find_packages(include=["agentseal*"]),

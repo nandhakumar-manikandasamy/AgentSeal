@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [1.1.1] - 2026-11-30
+
+### Changed
+
+- Revised top-level PyPI and GitHub documentation (`README.md`, `pyproject.toml`, `setup.py`) for clearer developer & infrastructure positioning, and converted relative documentation links to canonical GitHub URLs so all links resolve cleanly on `pypi.org`.
+
+---
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
